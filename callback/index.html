@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tesla OAuth callback</title>
+<style>
+body{font-family:sans-serif;margin:2em;max-width:720px}
+pre{background:#f2f2f2;padding:1em;font-size:1.05em;white-space:pre-wrap;word-break:break-all;user-select:all;min-height:1.2em}
+button{font-size:1em;padding:.5em 1em}
+</style>
+</head>
+<body>
+<h2>Tesla OAuth callback</h2>
+<div id="errWrap" hidden><p>error:</p><pre id="err"></pre></div>
+<p>code:</p><pre id="code"></pre>
+<p><button id="copy" type="button">Copy Code</button> <span id="copied"></span></p>
+<p>state:</p><pre id="state"></pre>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var code = p.get("code") || "";
+  document.getElementById("code").textContent = code || "(none)";
+  document.getElementById("state").textContent = p.get("state") || "(none)";
+  var err = p.get("error");
+  if (err) {
+    var d = p.get("error_description");
+    document.getElementById("err").textContent = d ? err + " - " + d : err;
+    document.getElementById("errWrap").hidden = false;
+  }
+  document.getElementById("copy").addEventListener("click", function () {
+    var out = document.getElementById("copied");
+    if (!code) { out.textContent = "no code"; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () { out.textContent = "copied"; },
+        function () { out.textContent = "copy failed - select the code above"; });
+    } else { out.textContent = "select the code above to copy"; }
+  });
+})();
+</script>
+</body>
+</html>
